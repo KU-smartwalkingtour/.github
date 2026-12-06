@@ -40,73 +40,23 @@
 
 [텀 프로젝트](https://github.com/KU-smartwalkingtour/2026-2-SWA-term-project)에서 리팩터링하고 있는 목표 구조입니다. 기능은 그대로 두고, 백엔드를 **도메인별 Lambda 4개**와 **포트·어댑터(헥사고날) 데이터 접근 계층**으로 나눕니다. 함수마다 자기 테이블에만 IAM 권한을 줍니다.
 
-```mermaid
-flowchart TB
-  App["📱 모바일 앱"] -->|HTTPS| Edge
+<p align="center">
+  <a href="https://raw.githubusercontent.com/KU-smartwalkingtour/.github/main/assets/tobe-architecture.png">
+    <img src="https://raw.githubusercontent.com/KU-smartwalkingtour/.github/main/assets/tobe-architecture.png" alt="KU Smart Walking Tour To-Be 아키텍처: Edge, API Gateway, 도메인별 Lambda 4개, data-access Lambda Layer, 도메인별 DynamoDB 테이블" width="100%">
+  </a>
+  <br><sub>이미지를 누르면 원본 크기로 볼 수 있어요</sub>
+</p>
 
-  subgraph Edge["🌐 Edge"]
-    direction LR
-    CF["CloudFront · 커스텀 도메인"]
-    WAF["AWS WAF · rate limit"]
-  end
+| 도메인 | 구분 | 맡는 일 | 포트 (data-access Layer) | 데이터 |
+|---|---|---|---|---|
+| **course-catalog** | CORE | 코스 검색·상세, 경로 좌표, 최근 본 코스 기록 | `CourseStore` · `GpxStore` | COURSE_DATA (읽기), S3 GPX |
+| **user-activity** | CORE | 관심 코스, 최근 본 코스, 걷기 기록(원자적·멱등 처리) | `UserCourseStore` · `WalkLog` | USER_COURSE, IDEMPOTENCY |
+| **identity** | GENERIC | 가입·로그인·프로필·탈퇴, Cognito Post-Confirmation 트리거 | `UserProfileStore` | USER_TABLE, Cognito User Pool |
+| **safety-info** | SUPPORTING | 날씨·대기질·주변 병원 (timeout 3s, circuit breaker로 외부 API 장애 격리) | `SafetyCache` | SAFETY_CACHE (TTL 캐시) |
 
-  Edge --> APIGW["API Gateway · JWT Authorizer · Throttling"]
-
-  subgraph Fn["λ 도메인별 Lambda (핸들러 → 도메인 코어 → 포트)"]
-    direction LR
-    CC["course-catalog<br/><sub>CORE</sub>"]
-    UA["user-activity<br/><sub>CORE</sub>"]
-    ID["identity<br/><sub>GENERIC</sub>"]
-    SI["safety-info<br/><sub>SUPPORTING</sub>"]
-  end
-
-  APIGW --> CC & UA & ID & SI
-
-  subgraph Layer["📦 Lambda Layer: data-access (포트 ◁ 어댑터)"]
-    direction LR
-    PC["CourseStore<br/>GpxStore"]
-    PU["UserCourseStore<br/>WalkLog"]
-    PI["UserProfileStore"]
-    PS["SafetyCache"]
-  end
-
-  CC --> PC
-  CC -. recordRecent .-> PU
-  UA --> PU
-  UA -. 읽기 전용 .-> PC
-  ID --> PI
-  SI --> PS
-
-  PC --> T1[("COURSE_DATA")] & T2[("S3 GPX")]
-  PU --> T3[("USER_COURSE")] & T4[("IDEMPOTENCY")]
-  PI --> T5[("USER_TABLE")]
-  PS --> T6[("SAFETY_CACHE")]
-
-  ID <--> COG["Cognito<br/>User Pool"]
-  SI -- "timeout 3s<br/>circuit breaker" --> EXT["외부 API<br/>기상청 · Open-Meteo · 국립중앙의료원"]
-
-  classDef cc fill:#0F766E,stroke:#5EEAD4,color:#fff
-  classDef ua fill:#3730A3,stroke:#A5B4FC,color:#fff
-  classDef id fill:#9F1239,stroke:#FDA4AF,color:#fff
-  classDef si fill:#B45309,stroke:#FCD34D,color:#fff
-  classDef port fill:#1F2937,stroke:#9CA3AF,color:#F9FAFB
-  classDef db fill:#6D28D9,stroke:#C4B5FD,color:#fff
-  classDef ext fill:#475569,stroke:#CBD5E1,color:#fff
-  class CC cc
-  class UA ua
-  class ID id
-  class SI si
-  class PC,PU,PI,PS port
-  class T1,T2,T3,T4,T5,T6 db
-  class EXT,COG ext
-```
-
-| 도메인 | 맡는 일 | 데이터 |
-|---|---|---|
-| **course-catalog** | 코스 검색·상세, 경로 좌표 | COURSE_DATA (읽기), S3 GPX |
-| **user-activity** | 관심 코스, 최근 본 코스, 걷기 기록(멱등 처리) | USER_COURSE, IDEMPOTENCY |
-| **identity** | 가입·로그인·프로필·탈퇴 | USER_TABLE, Cognito |
-| **safety-info** | 날씨·대기질·주변 병원 (외부 API 장애 격리) | SAFETY_CACHE (TTL 캐시) |
+- **Edge**: CloudFront 커스텀 도메인 + AWS WAF(rate limit, 관리형 규칙). API Gateway 원본 URL은 공개하지 않습니다.
+- **API Gateway**: JWT Authorizer와 Throttling을 앞단에서 처리합니다.
+- **IAM**: 함수마다 자기 도메인 테이블에만 권한을 줍니다. Layer 코드는 공유하지만 실행 권한은 호출한 Lambda의 IAM을 따릅니다.
 
 ## 👥 팀
 
