@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/KU-smartwalkingtour/.github/main/assets/banner.png" alt="KU Smart Walking Tour" width="100%">
+  <img src="https://raw.githubusercontent.com/KU-smartwalkingtour/.github/main/assets/banner.svg" alt="KU Smart Walking Tour" width="100%">
 </p>
 
 <p align="center">
