@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400">
+  <defs>
+    <linearGradient id="bbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3FBF6"/><stop offset="1" stop-color="#DDF3E7"/></linearGradient>
+  </defs>
+  <rect width="1280" height="400" rx="28" fill="url(#bbg)"/>
+  <path d="M760 400 C 900 330, 1000 360, 1080 300 S 1220 230, 1280 250 V 400 Z" fill="#C9EBD8" opacity="0.7"/>
+  <path d="M620 400 C 800 360, 1000 400, 1280 320 V 400 Z" fill="#B3E2C8" opacity="0.6"/>
+  <path d="M960 70 C 1030 30, 1080 90, 1140 60 S 1230 40, 1260 36" fill="none" stroke="#22B97D" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 16" opacity="0.6"/>
+  <circle cx="1196" cy="50" r="22" fill="#FFD25E" opacity="0.9"/>
+  <g transform="translate(96 72) scale(0.5)">
+  <defs>
+    <linearGradient id="lbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22B97D"/><stop offset="1" stop-color="#0A6542"/></linearGradient>
+    <linearGradient id="lsun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE48A"/><stop offset="1" stop-color="#FFBE3B"/></linearGradient>
+  <clipPath id="lclip"><rect width="512" height="512" rx="112"/></clipPath></defs>
+  <rect width="512" height="512" rx="112" fill="url(#lbg)"/>
+  <circle cx="404" cy="112" r="40" fill="url(#lsun)"/>
+  <path clip-path="url(#lclip)" d="M0 372 C 100 314, 180 318, 262 352 S 430 392, 512 342 V 512 H 0 Z" fill="#084F33" opacity="0.45"/>
+  <path d="M108 456 C 108 384, 340 404, 340 334 C 340 272, 172 300, 172 252 C 172 224, 256 246, 256 170" fill="none" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round"/>
+  <path d="M108 456 C 108 384, 340 404, 340 334 C 340 272, 172 300, 172 252 C 172 224, 256 246, 256 170" fill="none" stroke="#0A6542" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 22"/>
+  <g transform="translate(256 214)">
+    <path d="M0 0 C 0 0 -74 -52 -74 -106 C -74 -148 -42 -180 0 -180 C 42 -180 74 -148 74 -106 C 74 -52 0 0 0 0 Z" fill="#FFFFFF"/>
+    <circle cx="0" cy="-108" r="29" fill="#0A6542"/>
+    <circle cx="0" cy="-108" r="11" fill="#FFBE3B"/>
+  </g>
+</g>
+  <text x="420" y="150" font-family="Apple SD Gothic Neo, Nanum Gothic, sans-serif" font-size="62" font-weight="800" fill="#0B3D2A" letter-spacing="-1">KU Smart Walking Tour</text>
+  <text x="422" y="214" font-family="Apple SD Gothic Neo, Nanum Gothic, sans-serif" font-size="30" font-weight="500" fill="#2F6B52">날씨와 공기까지 살펴, 오늘 걷기 좋은 길을 찾아 주는 도보 여행 서비스</text>
+  <rect x="420" y="262" width="121" height="44" rx="22" fill="#FFFFFF" stroke="#BFE6D2" stroke-width="2"/><text x="480.5" y="291" text-anchor="middle" font-family="Apple SD Gothic Neo, Nanum Gothic, sans-serif" font-size="19" font-weight="600" fill="#0A6542">코스 검색</text><rect x="553" y="262" width="172" height="44" rx="22" fill="#FFFFFF" stroke="#BFE6D2" stroke-width="2"/><text x="639.0" y="291" text-anchor="middle" font-family="Apple SD Gothic Neo, Nanum Gothic, sans-serif" font-size="19" font-weight="600" fill="#0A6542">날씨 · 대기질</text><rect x="737" y="262" width="121" height="44" rx="22" fill="#FFFFFF" stroke="#BFE6D2" stroke-width="2"/><text x="797.5" y="291" text-anchor="middle" font-family="Apple SD Gothic Neo, Nanum Gothic, sans-serif" font-size="19" font-weight="600" fill="#0A6542">산책 기록</text><rect x="870" y="262" width="172" height="44" rx="22" fill="#FFFFFF" stroke="#BFE6D2" stroke-width="2"/><text x="956.0" y="291" text-anchor="middle" font-family="Apple SD Gothic Neo, Nanum Gothic, sans-serif" font-size="19" font-weight="600" fill="#0A6542">주변 병원 안내</text>
+</svg>
