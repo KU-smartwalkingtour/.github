@@ -1,4 +1,6 @@
 """Generate the animated pixel-art banner for KU Smart Walking Tour (1280x340 SVG, SMIL)."""
+import html
+import os
 import random
 import sys
 from PIL import Image, ImageDraw, ImageFont
@@ -6,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 W, H = 1280, 340
 random.seed(7)
 LOGO_PNG = sys.argv[1]
-OUT = sys.argv[2]
+OUT_DIR = sys.argv[2]
 
 
 def runs(grid, palette, px, ox=0, oy=0):
@@ -286,13 +288,58 @@ def cloud(x, y, px, op, dur, begin):
 
 # ---------- compose ----------
 FONT = "/System/Library/Fonts/Supplemental/Tahoma Bold.ttf"
-title1, w1 = pixel_text("KU Smart", FONT, 13, 4, 330, 84, "#FFFFFF")
-title2, w2 = pixel_text("Walking Tour", FONT, 13, 4, 330 + w1 + 6, 84, "#3FD69A")
-
 TXT = "'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Helvetica Neue', Arial, sans-serif"
 
-svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="KU Smart Walking Tour: 날씨와 공기까지 살펴 오늘 걷기 좋은 길을 찾아 주는 도보 여행 서비스" shape-rendering="crispEdges">
-  <title>KU Smart Walking Tour</title>
+BANNERS = {
+    "org": dict(
+        title=("KU Smart", "Walking Tour"), caps="FIND · CHECK · WALK · RECORD",
+        line1="날씨와 공기까지 살펴, 오늘 걷기 좋은 길을 찾아 주는 도보 여행 서비스",
+        line2="공공데이터 코스 추천 · 날씨·대기질 · 산책 기록 · 주변 병원 안내",
+        chip="Konkuk Univ. · Since 2025",
+        label="KU Smart Walking Tour: 날씨와 공기까지 살펴 오늘 걷기 좋은 길을 찾아 주는 도보 여행 서비스"),
+    "serverless-api": dict(
+        title=("Serverless", "API"), caps="SST V3 · LAMBDA · API GATEWAY · DYNAMODB",
+        line1="KU Smart Walking Tour를 움직이는 AWS 서버리스 백엔드",
+        line2="인증 · 코스 · 사용자 · 날씨·병원 API를 Lambda와 DynamoDB로 운영합니다",
+        chip="KU Smart Walking Tour · Backend",
+        label="KU Smart Walking Tour Serverless API: AWS 서버리스 백엔드"),
+    "application": dict(
+        title=("Mobile", "App"), caps="REACT NATIVE · EXPO · NAVER MAP",
+        line1="날씨와 공기까지 살펴, 오늘 걷기 좋은 길을 찾아 주는 도보 여행 앱",
+        line2="코스 검색 · 코스 따라 걷기 · 내 코스 · 주변 병원 안내 · iOS / Android",
+        chip="KU Smart Walking Tour · App",
+        label="KU Smart Walking Tour Mobile App: 도보 여행 모바일 앱"),
+    "api-server": dict(
+        title=("API", "Server"), caps="EXPRESS · SEQUELIZE · POSTGRESQL · DOCKER",
+        line1="KU Smart Walking Tour의 첫 번째 Express 백엔드",
+        line2="지금 운영 중인 백엔드는 serverless-api로 옮겨졌습니다",
+        chip="KU Smart Walking Tour · Legacy",
+        label="KU Smart Walking Tour API Server: 초기 Express 백엔드"),
+    "2026-2-SWA-term-project": dict(
+        title=("Hexagonal", "Refactoring"), caps="AS-IS → TO-BE · PORTS & ADAPTERS",
+        line1="KU Smart Walking Tour 서버리스 백엔드를, 기능은 그대로 두고 구조는 새롭게",
+        line2="도메인별 Lambda 4개 · data-access Layer 포트·어댑터 · 함수별 IAM",
+        chip="SWA 2026-2 · Team T11",
+        label="KU Smart Walking Tour 서버리스 아키텍처 리팩터링: 2026-2 소프트웨어아키텍처 T11 텀 프로젝트"),
+}
+
+
+def esc(t):
+    return html.escape(t, quote=True)
+
+
+def chip_width(t):
+    return round(28 + sum(15 if ord(ch) > 0x3000 else 8.4 for ch in t))
+
+
+def make(name, c):
+    random.seed(7)
+    title1, w1 = pixel_text(c["title"][0], FONT, 13, 4, 330, 84, "#FFFFFF")
+    title2, w2 = pixel_text(c["title"][1], FONT, 13, 4, 330 + w1 + 10, 84, "#3FD69A")
+    cw = chip_width(c["chip"])
+    LOGO = pixel_logo()
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(c['label'])}" shape-rendering="crispEdges">
+  <title>{esc(c['label'])}</title>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#061A3A"/>
@@ -326,18 +373,23 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewB
     </g>
     {walker(MAIN, 4, 330, 1130, 332, "24s")}
   </g>
-  <g shape-rendering="crispEdges">{pixel_logo()}</g>
+  <g shape-rendering="crispEdges">{LOGO}</g>
   <g shape-rendering="crispEdges">{title1}{title2}</g>
   <g font-family="{TXT}" shape-rendering="auto">
-    <text x="334" y="176" font-size="22" font-weight="700" fill="#A0FCC6" letter-spacing="2">FIND · CHECK · WALK · RECORD</text>
-    <text x="334" y="216" font-size="20" fill="#9AAED3">날씨와 공기까지 살펴, 오늘 걷기 좋은 길을 찾아 주는 도보 여행 서비스</text>
-    <text x="334" y="246" font-size="20" fill="#9AAED3">공공데이터 코스 추천 · 날씨·대기질 · 산책 기록 · 주변 병원 안내</text>
+    <text x="334" y="176" font-size="22" font-weight="700" fill="#A0FCC6" letter-spacing="2">{esc(c['caps'])}</text>
+    <text x="334" y="216" font-size="20" fill="#9AAED3">{esc(c['line1'])}</text>
+    <text x="334" y="246" font-size="20" fill="#9AAED3">{esc(c['line2'])}</text>
   </g>
   <g font-family="{TXT}" font-size="15" font-weight="600" shape-rendering="auto">
-    <rect x="1030" y="34" width="212" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.08" stroke="#A0FCC6" stroke-opacity="0.35"/>
-    <text x="1136" y="56" text-anchor="middle" fill="#A0FCC6">Konkuk Univ. · Since 2025</text>
+    <rect x="{1242 - cw}" y="34" width="{cw}" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.08" stroke="#A0FCC6" stroke-opacity="0.35"/>
+    <text x="{1242 - cw / 2}" y="56" text-anchor="middle" fill="#A0FCC6">{esc(c['chip'])}</text>
   </g>
 </svg>
 '''
-open(OUT, "w").write(svg)
-print(len(svg), "bytes; title width", w1 + 6 + w2)
+    path = os.path.join(OUT_DIR, f"{name}.svg")
+    open(path, "w").write(svg)
+    print(f"{path}: {len(svg)} bytes, title {w1 + 10 + w2}px, chip {cw}px")
+
+
+for name, c in BANNERS.items():
+    make(name, c)
