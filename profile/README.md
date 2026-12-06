@@ -41,19 +41,19 @@
 [텀 프로젝트](https://github.com/KU-smartwalkingtour/2026-2-SWA-term-project)에서 리팩터링하고 있는 목표 구조입니다. 기능은 그대로 두고, 백엔드를 **도메인별 Lambda 4개**와 **포트·어댑터(헥사고날) 데이터 접근 계층**으로 나눕니다. 함수마다 자기 테이블에만 IAM 권한을 줍니다.
 
 ```mermaid
-flowchart LR
+flowchart TB
   App["📱 모바일 앱"] -->|HTTPS| Edge
 
   subgraph Edge["🌐 Edge"]
-    direction TB
-    CF["CloudFront<br/>커스텀 도메인"]
-    WAF["AWS WAF<br/>rate limit · 관리형 규칙"]
+    direction LR
+    CF["CloudFront · 커스텀 도메인"]
+    WAF["AWS WAF · rate limit"]
   end
 
-  Edge --> APIGW["API Gateway<br/>JWT Authorizer · Throttling"]
+  Edge --> APIGW["API Gateway · JWT Authorizer · Throttling"]
 
-  subgraph Fn["λ 도메인별 Lambda · 핸들러 → 도메인 코어 → 포트"]
-    direction TB
+  subgraph Fn["λ 도메인별 Lambda (핸들러 → 도메인 코어 → 포트)"]
+    direction LR
     CC["course-catalog<br/><sub>CORE</sub>"]
     UA["user-activity<br/><sub>CORE</sub>"]
     ID["identity<br/><sub>GENERIC</sub>"]
@@ -62,10 +62,10 @@ flowchart LR
 
   APIGW --> CC & UA & ID & SI
 
-  subgraph Layer["📦 Lambda Layer: data-access · 포트 ◁ 어댑터"]
-    direction TB
-    PC["CourseStore · GpxStore"]
-    PU["UserCourseStore · WalkLog"]
+  subgraph Layer["📦 Lambda Layer: data-access (포트 ◁ 어댑터)"]
+    direction LR
+    PC["CourseStore<br/>GpxStore"]
+    PU["UserCourseStore<br/>WalkLog"]
     PI["UserProfileStore"]
     PS["SafetyCache"]
   end
@@ -73,17 +73,17 @@ flowchart LR
   CC --> PC
   CC -. recordRecent .-> PU
   UA --> PU
-  UA -. 코스 조회 · 읽기 전용 .-> PC
+  UA -. 읽기 전용 .-> PC
   ID --> PI
   SI --> PS
 
   PC --> T1[("COURSE_DATA")] & T2[("S3 GPX")]
   PU --> T3[("USER_COURSE")] & T4[("IDEMPOTENCY")]
   PI --> T5[("USER_TABLE")]
-  PS --> T6[("SAFETY_CACHE<br/>TTL")]
+  PS --> T6[("SAFETY_CACHE")]
 
-  ID <--> COG["Cognito User Pool"]
-  SI -- "timeout 3s · circuit breaker" --> EXT["외부 API<br/>기상청 · Open-Meteo 대기질 · 국립중앙의료원"]
+  ID <--> COG["Cognito<br/>User Pool"]
+  SI -- "timeout 3s<br/>circuit breaker" --> EXT["외부 API<br/>기상청 · Open-Meteo · 국립중앙의료원"]
 
   classDef cc fill:#0F766E,stroke:#5EEAD4,color:#fff
   classDef ua fill:#3730A3,stroke:#A5B4FC,color:#fff
